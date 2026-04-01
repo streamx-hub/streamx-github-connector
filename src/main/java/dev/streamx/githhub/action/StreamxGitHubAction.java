@@ -217,7 +217,7 @@ public class StreamxGitHubAction {
   private void logMessageNotice(Commands commands, CloudEvent event) {
     String subject = event.getSubject() != null ? event.getSubject() : StringUtils.EMPTY;
     String type = event.getType() != null ? event.getType() : StringUtils.EMPTY;
-    commands.notice("Sending ingestion message: subject='%s', type='%s'"
+    commands.notice("Sending cloudevent: subject='%s', type='%s'"
         .formatted(subject, type));
   }
 
