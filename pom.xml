@@ -284,16 +284,6 @@
       <id>streamx-maven-public-releases</id>
       <url>https://europe-west1-maven.pkg.dev/streamx-releases/streamx-maven-public-releases</url>
     </repository>
-    <repository>
-      <releases>
-        <enabled>true</enabled>
-      </releases>
-      <snapshots>
-        <enabled>false</enabled>
-      </snapshots>
-      <id>streamx-maven-releases</id>
-      <url>artifactregistry://europe-west1-maven.pkg.dev/streamx-releases/streamx-maven-releases</url>
-    </repository>
   </repositories>
 
   <distributionManagement>
