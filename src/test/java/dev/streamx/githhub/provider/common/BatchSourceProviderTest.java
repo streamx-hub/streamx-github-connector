@@ -25,7 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 public class BatchSourceProviderTest extends AbstractSourceProviderTest {
 
-  private static final String PUBLISH_EVENT_TYPE =
+  private static final String TEST_EVENT_TYPE =
       "com.streamx.blueprints.web-resource.published.v1";
 
   private BatchSourceProvider provider;
@@ -72,7 +72,7 @@ public class BatchSourceProviderTest extends AbstractSourceProviderTest {
     result.forEach(event -> {
       assertFalse(StringUtils.isBlank(event.getSubject()));
       assertFalse(StringUtils.isBlank(event.getType()));
-      assertEquals(PUBLISH_EVENT_TYPE, event.getType());
+      assertEquals(TEST_EVENT_TYPE, event.getType());
     });
   }
 
@@ -91,15 +91,15 @@ public class BatchSourceProviderTest extends AbstractSourceProviderTest {
     assertFalse(result.isEmpty());
     result.forEach(event -> {
       assertFalse(StringUtils.isBlank(event.getSubject()));
-      assertEquals(PUBLISH_EVENT_TYPE, event.getType());
+      assertEquals(TEST_EVENT_TYPE, event.getType());
     });
   }
 
   private void mockIngestionInputParameters() {
     lenient().when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
         Optional.of("https://ingestion.streamx.dev"));
-    lenient().when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
+    lenient().when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
   }
 
 }

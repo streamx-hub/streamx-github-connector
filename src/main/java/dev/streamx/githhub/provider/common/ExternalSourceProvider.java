@@ -1,8 +1,8 @@
 package dev.streamx.githhub.provider.common;
 
+import static dev.streamx.githhub.Constants.EVENT_TYPE;
 import static dev.streamx.githhub.Constants.EXTERNAL_RESOURCE_URL;
 import static dev.streamx.githhub.Constants.INGESTION_MESSAGE_KEY;
-import static dev.streamx.githhub.Constants.PUBLISH_EVENT_TYPE;
 import static dev.streamx.githhub.Constants.STREAMX_INGESTION_URL;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,7 +28,7 @@ public class ExternalSourceProvider extends AbstractSourceProvider {
   private static final Logger log = Logger.getLogger(ExternalSourceProvider.class);
 
   private static final String[] PROVIDER_REQUIRED_INPUT_PARAMETERS = new String[]{
-      STREAMX_INGESTION_URL, PUBLISH_EVENT_TYPE, EXTERNAL_RESOURCE_URL, INGESTION_MESSAGE_KEY};
+      STREAMX_INGESTION_URL, EVENT_TYPE, EXTERNAL_RESOURCE_URL, INGESTION_MESSAGE_KEY};
 
   @Inject
   CloseableHttpClient httpClient;
@@ -53,7 +53,7 @@ public class ExternalSourceProvider extends AbstractSourceProvider {
       throws GitHubActionException {
     assertProviderRequiredInputParameters(inputs, PROVIDER_REQUIRED_INPUT_PARAMETERS);
 
-    String eventType = getInputString(inputs, PUBLISH_EVENT_TYPE);
+    String eventType = getInputString(inputs, EVENT_TYPE);
     String externalUrl = getInputString(inputs, EXTERNAL_RESOURCE_URL);
     String messageKey = getInputString(inputs, INGESTION_MESSAGE_KEY);
     if (log.isDebugEnabled()) {

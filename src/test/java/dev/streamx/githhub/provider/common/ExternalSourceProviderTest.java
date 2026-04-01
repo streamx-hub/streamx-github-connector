@@ -29,7 +29,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ExternalSourceProviderTest extends AbstractSourceProviderTest {
 
-  private static final String PUBLISH_EVENT_TYPE =
+  private static final String TEST_EVENT_TYPE =
       "com.streamx.blueprints.web-resource.published.v1";
 
   private ExternalSourceProvider provider;
@@ -78,7 +78,7 @@ class ExternalSourceProviderTest extends AbstractSourceProviderTest {
         MissingRequiredInputException.class, () ->
             provider.createPayload(inputs, context, payload)
     );
-    assertEquals("Provider is missing required input parameter: publish-event-type",
+    assertEquals("Provider is missing required input parameter: event-type",
         exception.getMessage());
   }
 
@@ -86,8 +86,8 @@ class ExternalSourceProviderTest extends AbstractSourceProviderTest {
   public void testShouldThrowAnExceptionWhenExternalResourceUrlParameterMissing() {
     when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
         Optional.of("https://ingestion.streamx.dev"));
-    when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
+    when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
 
     MissingRequiredInputException exception = assertThrows(
         MissingRequiredInputException.class, () ->
@@ -101,8 +101,8 @@ class ExternalSourceProviderTest extends AbstractSourceProviderTest {
   public void testShouldThrowAnExceptionWhenKeyParameterMissing() {
     when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
         Optional.of("https://ingestion.streamx.dev"));
-    when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
+    when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
     when(inputs.get(Constants.EXTERNAL_RESOURCE_URL)).thenReturn(
         Optional.of("https://test.dev/my/resource"));
 
@@ -119,8 +119,8 @@ class ExternalSourceProviderTest extends AbstractSourceProviderTest {
       throws GitHubActionException {
     when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
         Optional.of("https://ingestion.streamx.dev"));
-    when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
+    when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
     when(inputs.get(Constants.EXTERNAL_RESOURCE_URL)).thenReturn(
         Optional.of("https://test.dev/my/resource"));
     when(inputs.get(Constants.INGESTION_MESSAGE_KEY)).thenReturn(
@@ -129,7 +129,7 @@ class ExternalSourceProviderTest extends AbstractSourceProviderTest {
     List<CloudEvent> result = provider.createPayload(inputs, context, payload);
     assertNotNull(result);
     assertEquals(1, result.size());
-    assertEquals(PUBLISH_EVENT_TYPE, result.get(0).getType());
+    assertEquals(TEST_EVENT_TYPE, result.get(0).getType());
     assertEquals("my/resource/key", result.get(0).getSubject());
   }
 

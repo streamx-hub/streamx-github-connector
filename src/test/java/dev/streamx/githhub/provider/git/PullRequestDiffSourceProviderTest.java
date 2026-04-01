@@ -34,10 +34,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
 
-  private static final String PUBLISH_EVENT_TYPE =
+  private static final String TEST_EVENT_TYPE =
       "com.streamx.blueprints.web-resource.published.v1";
-  private static final String UNPUBLISH_EVENT_TYPE =
-      "com.streamx.blueprints.web-resource.unpublished.v1";
   private static final DiffResult EMPTY_DIFF_RESULT = new DiffResult();
   private PullRequestDiffDataSourceProvider provider;
 
@@ -83,26 +81,14 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
         Optional.of("https://ingestion.streamx.dev"));
     exception = requestCreatePayloadAndGetException(inputs, context,
         pullRequestPayload);
-    assertEquals("Provider is missing required input parameter: publish-event-type",
+    assertEquals("Provider is missing required input parameter: event-type",
         exception.getMessage());
 
     reset(inputs);
     when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
         Optional.of("https://ingestion.streamx.dev"));
-    when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
-    exception = requestCreatePayloadAndGetException(inputs, context,
-        pullRequestPayload);
-    assertEquals("Provider is missing required input parameter: unpublish-event-type",
-        exception.getMessage());
-
-    reset(inputs);
-    when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
-        Optional.of("https://ingestion.streamx.dev"));
-    when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
-    when(inputs.get(Constants.UNPUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(UNPUBLISH_EVENT_TYPE));
+    when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
     exception = requestCreatePayloadAndGetException(inputs, context,
         pullRequestPayload);
     assertEquals("Provider is missing required input parameter: include-patterns",
@@ -111,10 +97,8 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
     reset(inputs);
     when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
         Optional.of("https://ingestion.streamx.dev"));
-    when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
-    when(inputs.get(Constants.UNPUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(UNPUBLISH_EVENT_TYPE));
+    when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
     when(inputs.get(Constants.INGESTION_INCLUDE_PATTERNS)).thenReturn(
         Optional.of("[\"styles/*.css\"]"));
     when(inputs.get(Constants.INGESTION_WORKSPACE)).thenReturn(
@@ -141,10 +125,8 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
 
     when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
         Optional.of("https://ingestion.streamx.dev"));
-    when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
-    when(inputs.get(Constants.UNPUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(UNPUBLISH_EVENT_TYPE));
+    when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
     when(inputs.get(Constants.INGESTION_WORKSPACE)).thenReturn(Optional.of(testWorkspace));
     when(inputs.get(Constants.INGESTION_INCLUDE_PATTERNS)).thenReturn(
         Optional.of("[\"**.css\"]"));
@@ -156,7 +138,7 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
 
     List<CloudEvent> result = provider.createPayload(inputs, context, pullRequestPayload);
     assertFalse(result.isEmpty());
-    result.forEach(event -> assertEquals(PUBLISH_EVENT_TYPE, event.getType()));
+    result.forEach(event -> assertEquals(TEST_EVENT_TYPE, event.getType()));
   }
 
   @Test
@@ -167,10 +149,8 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
 
     when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
         Optional.of("https://ingestion.streamx.dev"));
-    when(inputs.get(Constants.PUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(PUBLISH_EVENT_TYPE));
-    when(inputs.get(Constants.UNPUBLISH_EVENT_TYPE)).thenReturn(
-        Optional.of(UNPUBLISH_EVENT_TYPE));
+    when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
     when(inputs.get(Constants.INGESTION_WORKSPACE)).thenReturn(Optional.of(testWorkspace));
     when(inputs.get(Constants.INGESTION_INCLUDE_PATTERNS)).thenReturn(
         Optional.of("[\"**.css\", \"**.js\"]"));
@@ -185,7 +165,7 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
     result.forEach(event -> {
       assertTrue(event.getSubject().equals("test_2/file_2_1.css")
           || event.getSubject().equals("test_2/file_2_1.js"));
-      assertEquals(UNPUBLISH_EVENT_TYPE, event.getType());
+      assertEquals(TEST_EVENT_TYPE, event.getType());
       assertTrue(event.getData() == null);
     });
   }

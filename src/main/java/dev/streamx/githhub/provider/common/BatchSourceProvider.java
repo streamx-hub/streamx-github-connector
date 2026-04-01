@@ -1,6 +1,6 @@
 package dev.streamx.githhub.provider.common;
 
-import static dev.streamx.githhub.Constants.PUBLISH_EVENT_TYPE;
+import static dev.streamx.githhub.Constants.EVENT_TYPE;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.streamx.exception.GitHubActionException;
@@ -46,9 +46,9 @@ public class BatchSourceProvider extends AbstractSourceProvider {
   public List<CloudEvent> createPayload(Inputs inputs, Context context, GHEventPayload payload)
       throws GitHubActionException {
     assertProviderRequiredInputParameters(inputs, Constants.STREAMX_INGESTION_URL,
-        Constants.PUBLISH_EVENT_TYPE, Constants.INGESTION_INCLUDE_PATTERNS);
+        Constants.EVENT_TYPE, Constants.INGESTION_INCLUDE_PATTERNS);
     try {
-      String eventType = getInputString(inputs, PUBLISH_EVENT_TYPE);
+      String eventType = getInputString(inputs, EVENT_TYPE);
       String workspace = getWorkspace(inputs, context.getGitHubWorkspace());
       String[] includePatterns = getIncludePatterns(inputs);
       if (log.isDebugEnabled()) {

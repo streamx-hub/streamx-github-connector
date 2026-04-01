@@ -1,8 +1,7 @@
 package dev.streamx.githhub.provider.git;
 
+import static dev.streamx.githhub.Constants.EVENT_TYPE;
 import static dev.streamx.githhub.Constants.INGESTION_INCLUDE_PATTERNS;
-import static dev.streamx.githhub.Constants.PUBLISH_EVENT_TYPE;
-import static dev.streamx.githhub.Constants.UNPUBLISH_EVENT_TYPE;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.streamx.exception.GitHubActionException;
@@ -56,13 +55,11 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
       throws GitHubActionException {
     if (eventPayload instanceof PullRequest pullRequest) {
       assertProviderRequiredInputParameters(inputs, Constants.STREAMX_INGESTION_URL,
-          Constants.PUBLISH_EVENT_TYPE, Constants.UNPUBLISH_EVENT_TYPE,
-          INGESTION_INCLUDE_PATTERNS);
+          Constants.EVENT_TYPE, INGESTION_INCLUDE_PATTERNS);
 
       try {
         int commits = pullRequest.getPullRequest().getCommits();
-        String publishEventType = getInputString(inputs, PUBLISH_EVENT_TYPE);
-        String unpublishEventType = getInputString(inputs, UNPUBLISH_EVENT_TYPE);
+        String eventType = getInputString(inputs, EVENT_TYPE);
 
         String workspace = getWorkspace(inputs, context.getGitHubWorkspace());
 
@@ -72,8 +69,7 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
           includePatterns = objectMapper.readValue(filePatternsInputOpt.get(), String[].class);
         }
         DiffResult diffResult = gitService.getDiff(workspace, commits);
-        return processDiffResult(diffResult, includePatterns, workspace,
-            publishEventType, unpublishEventType);
+        return processDiffResult(diffResult, includePatterns, workspace, eventType);
       } catch (IOException exc) {
         log.error(exc.getMessage(), exc);
         return Collections.emptyList();
@@ -84,16 +80,15 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
   }
 
   private List<CloudEvent> processDiffResult(DiffResult diffResult,
-      String[] includePatterns, String workspace,
-      String publishEventType, String unpublishEventType) {
+      String[] includePatterns, String workspace, String eventType) {
     List<CloudEvent> result = new ArrayList<>();
     List<CloudEvent> modifiedMessages = transformToCloudEvents(
         diffResult.getModifiedPaths(),
-        includePatterns, workspace, publishEventType, true);
+        includePatterns, workspace, eventType, true);
     result.addAll(modifiedMessages);
     List<CloudEvent> deletedMessages = transformToCloudEvents(
         diffResult.getDeletedPaths(),
-        includePatterns, workspace, unpublishEventType, false);
+        includePatterns, workspace, eventType, false);
     result.addAll(deletedMessages);
     return result;
   }

@@ -1,5 +1,7 @@
 package dev.streamx.githhub.action;
 
+import static dev.streamx.githhub.Constants.EVENT_TYPE;
+import static dev.streamx.githhub.Constants.INGESTION_MESSAGE_KEY;
 import static dev.streamx.githhub.Constants.INGESTION_SOURCE_PROVIDER;
 import static dev.streamx.githhub.Constants.STREAMX_INGESTION_TOKEN;
 import static dev.streamx.githhub.Constants.STREAMX_INGESTION_URL;
@@ -12,13 +14,17 @@ import dev.streamx.exception.MissingRequiredInputException;
 import dev.streamx.githhub.provider.DataSourceProvider;
 import dev.streamx.ingestion.IngestionConfig;
 import dev.streamx.ingestion.StreamxClientProvider;
+import dev.streamx.ingestion.payload.KeyPayload;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.core.format.EventFormat;
 import io.cloudevents.jackson.JsonFormat;
+import io.quarkiverse.githubaction.Action;
 import io.quarkiverse.githubaction.Commands;
 import io.quarkiverse.githubaction.Context;
 import io.quarkiverse.githubaction.Inputs;
+import io.quarkiverse.githubapp.event.PullRequest;
 import io.quarkus.arc.All;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -29,9 +35,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.jboss.logging.Logger;
 import org.kohsuke.github.GHEventPayload;
 
-abstract class AbstractGitHubAction {
+@ApplicationScoped
+public class StreamxGitHubAction {
 
-  protected static final String PUBLISHING_SUCCESSFUL_MSG_FMT =
+  private static final String PUBLISHING_SUCCESSFUL_MSG_FMT =
       "Resource '%s' was sent successfully.";
   private static final String MISSING_INPUT_PARAMETER_ERR_MSG_FMT =
       "Missing required %s input parameter. StreamX ingestion skipped.";
@@ -50,15 +57,34 @@ abstract class AbstractGitHubAction {
   @All
   List<DataSourceProvider> dataSourceProviders;
 
-  void commonAction(Commands commands, Inputs inputs, Context context)
-      throws GitHubActionException {
-    commonAction(commands, inputs, context, null);
+  @Action
+  void onPullRequest(Commands commands, Inputs inputs, Context context,
+      @PullRequest GHEventPayload.PullRequest payload) throws GitHubActionException {
+    commands.notice("Starting StreamX sync action");
+    executeWithSourceProvider(commands, inputs, context, payload);
+    commands.notice("StreamX sync action has finished");
   }
 
-  void commonAction(Commands commands, Inputs inputs, Context context, GHEventPayload payload)
+  @Action
+  void onEvent(Commands commands, Inputs inputs, Context context)
       throws GitHubActionException {
+    Optional<String> sourceProvider = inputs.get(INGESTION_SOURCE_PROVIDER);
+    if (sourceProvider.isPresent()) {
+      commands.notice("Starting StreamX publish action");
+      executeWithSourceProvider(commands, inputs, context, null);
+      commands.notice("StreamX publish action has finished");
+    } else {
+      commands.notice("Starting StreamX unpublish action");
+      executeUnpublish(commands, inputs);
+      commands.notice("StreamX unpublish action has finished");
+    }
+  }
+
+  private void executeWithSourceProvider(Commands commands, Inputs inputs, Context context,
+      GHEventPayload payload) throws GitHubActionException {
     try {
-      assertRequiredInputParameters(inputs, getActionRequiredInputParameters());
+      assertRequiredInputParameters(inputs, STREAMX_INGESTION_URL, EVENT_TYPE,
+          INGESTION_SOURCE_PROVIDER);
     } catch (MissingRequiredInputException exc) {
       commands.error(exc.getMessage());
       throw exc;
@@ -81,9 +107,7 @@ abstract class AbstractGitHubAction {
 
         Publisher publisher = streamxClient.newPublisher();
         List<List<CloudEvent>> chunkedPayload = chunkedPayload(ingestionPayload);
-        chunkedPayload.forEach(partition -> {
-          sendChunk(commands, publisher, partition);
-        });
+        chunkedPayload.forEach(partition -> sendChunk(commands, publisher, partition));
       }
     } catch (StreamxClientException exc) {
       String errMsg = "Failed to init StreamX publisher: " + exc.getMessage();
@@ -94,6 +118,42 @@ abstract class AbstractGitHubAction {
       log.error(exc.getMessage(), exc);
       commands.error(exc.getMessage());
       throw exc;
+    }
+  }
+
+  private void executeUnpublish(Commands commands, Inputs inputs) throws GitHubActionException {
+    try {
+      assertRequiredInputParameters(inputs, STREAMX_INGESTION_URL, EVENT_TYPE,
+          INGESTION_MESSAGE_KEY);
+    } catch (MissingRequiredInputException exc) {
+      commands.error(exc.getMessage());
+      throw exc;
+    }
+
+    String key = inputs.getRequired(INGESTION_MESSAGE_KEY);
+    String eventType = inputs.getRequired(EVENT_TYPE);
+    String streamxIngestionUrl = inputs.getRequired(STREAMX_INGESTION_URL);
+    Optional<String> streamxIngestionToken = inputs.get(STREAMX_INGESTION_TOKEN);
+
+    try (StreamxClient streamxClient = streamxClientProvider.createStreamxClient(
+        streamxIngestionUrl, streamxIngestionToken)) {
+      KeyPayload unpublishPayload = new KeyPayload(eventType, key);
+
+      CloudEvent unpublishEvent = unpublishPayload.resolve();
+      logMessageNotice(commands, unpublishEvent);
+
+      Publisher publisher = streamxClient.newPublisher();
+      publisher.send(unpublishEvent);
+      commands.notice(String.format(PUBLISHING_SUCCESSFUL_MSG_FMT, key));
+    } catch (GitHubActionException exc) {
+      log.error(exc.getMessage(), exc);
+      commands.error(exc.getMessage());
+      throw exc;
+    } catch (StreamxClientException exc) {
+      String errMsg = "Failed to execute StreamX client: " + exc.getMessage();
+      log.error(errMsg, exc);
+      commands.error(errMsg);
+      throw new GitHubActionException(errMsg, exc);
     }
   }
 
@@ -154,16 +214,14 @@ abstract class AbstractGitHubAction {
     return serialized.length;
   }
 
-  protected void logMessageNotice(Commands commands, CloudEvent event) {
+  private void logMessageNotice(Commands commands, CloudEvent event) {
     String subject = event.getSubject() != null ? event.getSubject() : StringUtils.EMPTY;
     String type = event.getType() != null ? event.getType() : StringUtils.EMPTY;
     commands.notice("Sending ingestion message: subject='%s', type='%s'"
         .formatted(subject, type));
   }
 
-  abstract String[] getActionRequiredInputParameters();
-
-  protected DataSourceProvider getDataSourceProvider(Inputs inputs) throws GitHubActionException {
+  private DataSourceProvider getDataSourceProvider(Inputs inputs) throws GitHubActionException {
     String sourceProviderName = Optional.of(inputs).map(i -> i.get(INGESTION_SOURCE_PROVIDER))
         .filter(Optional::isPresent).map(Optional::get).orElseThrow(
             () -> new MissingRequiredInputException(
@@ -174,8 +232,7 @@ abstract class AbstractGitHubAction {
             String.format(UNSUPPORTED_DATA_SOURCE_PROVIDER_ERR_MSG_FMT, sourceProviderName)));
   }
 
-
-  protected void assertRequiredInputParameters(Inputs inputs, String... inputNames)
+  private void assertRequiredInputParameters(Inputs inputs, String... inputNames)
       throws MissingRequiredInputException {
     for (String inputName : inputNames) {
       Optional<String> inputOpt = inputs.get(inputName);
