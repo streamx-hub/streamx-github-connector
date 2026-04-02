@@ -39,7 +39,7 @@ import org.kohsuke.github.GHEventPayload;
 public class StreamxGitHubAction {
 
   private static final String PUBLISHING_SUCCESSFUL_MSG_FMT =
-      "Resource '%s' was sent successfully.";
+      "Cloud event '%s' was sent successfully.";
   private static final String MISSING_INPUT_PARAMETER_ERR_MSG_FMT =
       "Missing required %s input parameter. StreamX ingestion skipped.";
   private static final String UNSUPPORTED_DATA_SOURCE_PROVIDER_ERR_MSG_FMT =

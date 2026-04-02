@@ -54,7 +54,7 @@ public class ExternalUrlPayload implements IngestionPayload {
     String subject = Objects.toString(key, url);
     CloudEvent event = CloudEventFactory.createPublishEvent(eventType, subject, bytes);
     if (log.isDebugEnabled()) {
-      log.debugf("CloudEvent: type=%s, subject=%s", event.getType(), event.getSubject());
+      log.debugf("Cloud event: type=%s, subject=%s", event.getType(), event.getSubject());
     }
     return event;
   }

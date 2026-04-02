@@ -41,7 +41,7 @@ public class FilePayload implements IngestionPayload {
     }
     CloudEvent event = CloudEventFactory.createPublishEvent(eventType, filePath, bytes);
     if (log.isDebugEnabled()) {
-      log.debugf("CloudEvent: type=%s, subject=%s", event.getType(), event.getSubject());
+      log.debugf("Cloud event: type=%s, subject=%s", event.getType(), event.getSubject());
     }
     return event;
   }

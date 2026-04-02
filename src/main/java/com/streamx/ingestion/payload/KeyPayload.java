@@ -21,7 +21,7 @@ public class KeyPayload implements IngestionPayload {
   public CloudEvent resolve() throws GitHubActionException {
     CloudEvent event = CloudEventFactory.createUnpublishEvent(eventType, key);
     if (log.isDebugEnabled()) {
-      log.debugf("CloudEvent: type=%s, subject=%s", event.getType(), event.getSubject());
+      log.debugf("Cloud event: type=%s, subject=%s", event.getType(), event.getSubject());
     }
     return event;
   }
