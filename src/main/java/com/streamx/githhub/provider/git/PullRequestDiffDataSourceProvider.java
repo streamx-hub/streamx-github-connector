@@ -11,8 +11,8 @@ import com.streamx.githhub.Constants;
 import com.streamx.githhub.provider.AbstractSourceProvider;
 import com.streamx.githhub.utils.FilesUtils;
 import com.streamx.ingestion.IngestionPayload;
+import com.streamx.ingestion.payload.EmptyPayload;
 import com.streamx.ingestion.payload.FilePayload;
-import com.streamx.ingestion.payload.KeyPayload;
 import io.cloudevents.CloudEvent;
 import io.quarkiverse.githubaction.Context;
 import io.quarkiverse.githubaction.Inputs;
@@ -122,7 +122,7 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
   private IngestionPayload getIngestionPayload(boolean includePayload, String workspace,
       String path, String eventType) {
     if (!includePayload) {
-      return new KeyPayload(eventType, path);
+      return new EmptyPayload(eventType, path);
     } else {
       return new FilePayload(eventType, workspace, path);
     }

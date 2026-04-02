@@ -7,14 +7,14 @@ import com.streamx.ingestion.IngestionPayload;
 import io.cloudevents.CloudEvent;
 import org.jboss.logging.Logger;
 
-public class KeyPayload implements IngestionPayload {
+public class EmptyPayload implements IngestionPayload {
 
-  private static final Logger log = Logger.getLogger(KeyPayload.class);
+  private static final Logger log = Logger.getLogger(EmptyPayload.class);
 
   private final String eventType;
   private final String subject;
 
-  public KeyPayload(String eventType, String subject) {
+  public EmptyPayload(String eventType, String subject) {
     this.eventType = eventType;
     this.subject = subject;
   }

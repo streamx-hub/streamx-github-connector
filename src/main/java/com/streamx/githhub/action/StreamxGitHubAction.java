@@ -15,7 +15,7 @@ import com.streamx.exception.MissingRequiredInputException;
 import com.streamx.githhub.provider.DataSourceProvider;
 import com.streamx.ingestion.IngestionConfig;
 import com.streamx.ingestion.StreamxClientProvider;
-import com.streamx.ingestion.payload.KeyPayload;
+import com.streamx.ingestion.payload.EmptyPayload;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.core.format.EventFormat;
 import io.cloudevents.jackson.JsonFormat;
@@ -129,7 +129,7 @@ public class StreamxGitHubAction {
 
     try (StreamxClient streamxClient = streamxClientProvider.createStreamxClient(
         streamxIngestionUrl, streamxIngestionToken)) {
-      KeyPayload keyPayload = new KeyPayload(eventType, subject);
+      EmptyPayload keyPayload = new EmptyPayload(eventType, subject);
 
       CloudEvent event = keyPayload.resolve();
       logMessageNotice(commands, event);
