@@ -2,6 +2,7 @@ package com.streamx.githhub.provider.git;
 
 import static com.streamx.githhub.Constants.EVENT_TYPE;
 import static com.streamx.githhub.Constants.INGESTION_INCLUDE_PATTERNS;
+import static com.streamx.i18n.MessageProvider.msg;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.streamx.exception.GitHubActionException;
@@ -75,7 +76,7 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
         return Collections.emptyList();
       }
     } else {
-      throw new IllegalArgumentException("Expected PullRequest eventPayload instance");
+      throw new IllegalArgumentException(msg.expectedPullRequestPayload());
     }
   }
 

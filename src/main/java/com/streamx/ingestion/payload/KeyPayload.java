@@ -1,5 +1,7 @@
 package com.streamx.ingestion.payload;
 
+import static com.streamx.i18n.MessageProvider.msg;
+
 import com.streamx.exception.GitHubActionException;
 import com.streamx.ingestion.IngestionPayload;
 import io.cloudevents.CloudEvent;
@@ -21,7 +23,7 @@ public class KeyPayload implements IngestionPayload {
   public CloudEvent resolve() throws GitHubActionException {
     CloudEvent event = CloudEventFactory.createUnpublishEvent(eventType, key);
     if (log.isDebugEnabled()) {
-      log.debugf("Cloud event: type=%s, subject=%s", event.getType(), event.getSubject());
+      log.debug(msg.cloudEventDebug(event.getType(), event.getSubject()));
     }
     return event;
   }

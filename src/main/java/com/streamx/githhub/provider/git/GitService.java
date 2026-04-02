@@ -1,5 +1,7 @@
 package com.streamx.githhub.provider.git;
 
+import static com.streamx.i18n.MessageProvider.msg;
+
 import com.streamx.exception.GitHubActionException;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.io.File;
@@ -28,14 +30,12 @@ public class GitService {
     try (ObjectReader reader = repository.newObjectReader()) {
       ObjectId head = repository.resolve("HEAD^{tree}");
       if (Objects.isNull(head)) {
-        throw new GitHubActionException(
-            String.format("Git HEAD^{tree} can not resolve for %s", workspace));
+        throw new GitHubActionException(msg.gitHeadCannotResolve(workspace));
       }
       String changedRevStr = String.format(CHANGED_REV_STR_FMT, commits);
       ObjectId changes = repository.resolve(changedRevStr);
       if (Objects.isNull(changes)) {
-        throw new GitHubActionException(
-            String.format("Git %s can not resolve for %s", changedRevStr, workspace));
+        throw new GitHubActionException(msg.gitRevCannotResolve(changedRevStr, workspace));
       }
 
       CanonicalTreeParser oldTreeIter = new CanonicalTreeParser();
@@ -51,9 +51,9 @@ public class GitService {
           .forEach(diffResult::add);
       return diffResult;
     } catch (GitAPIException e) {
-      throw new GitHubActionException("Diff GIT command has failed: " + e.getMessage(), e);
+      throw new GitHubActionException(msg.diffCommandFailed(e.getMessage()), e);
     } catch (IOException e) {
-      throw new GitHubActionException("Diff GIT execution has failed: " + e.getMessage(), e);
+      throw new GitHubActionException(msg.diffExecutionFailed(e.getMessage()), e);
     }
   }
 
@@ -61,7 +61,7 @@ public class GitService {
     try {
       return Git.open(new File(workspace));
     } catch (IOException exc) {
-      throw new GitHubActionException(String.format("Git repository not found for %s", workspace));
+      throw new GitHubActionException(msg.gitRepositoryNotFound(workspace));
     }
   }
 }

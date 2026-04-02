@@ -5,6 +5,7 @@ import static com.streamx.githhub.Constants.INGESTION_MESSAGE_KEY;
 import static com.streamx.githhub.Constants.INGESTION_SOURCE_PROVIDER;
 import static com.streamx.githhub.Constants.STREAMX_INGESTION_TOKEN;
 import static com.streamx.githhub.Constants.STREAMX_INGESTION_URL;
+import static com.streamx.i18n.MessageProvider.msg;
 
 import com.streamx.clients.ingestion.StreamxClient;
 import com.streamx.clients.ingestion.exceptions.StreamxClientException;
@@ -38,13 +39,6 @@ import org.kohsuke.github.GHEventPayload;
 @ApplicationScoped
 public class StreamxGitHubAction {
 
-  private static final String PUBLISHING_SUCCESSFUL_MSG_FMT =
-      "Cloud event '%s' was sent successfully.";
-  private static final String MISSING_INPUT_PARAMETER_ERR_MSG_FMT =
-      "Missing required %s input parameter. StreamX ingestion skipped.";
-  private static final String UNSUPPORTED_DATA_SOURCE_PROVIDER_ERR_MSG_FMT =
-      "Unsupported data source provider '%s'. StreamX ingestion skipped.";
-
   private static final EventFormat EVENT_FORMAT = new JsonFormat();
 
   @Inject
@@ -60,9 +54,9 @@ public class StreamxGitHubAction {
   @Action
   void onPullRequest(Commands commands, Inputs inputs, Context context,
       @PullRequest GHEventPayload.PullRequest payload) throws GitHubActionException {
-    commands.notice("Starting StreamX sync action");
+    commands.notice(msg.startingSyncAction());
     executeWithSourceProvider(commands, inputs, context, payload);
-    commands.notice("StreamX sync action has finished");
+    commands.notice(msg.syncActionFinished());
   }
 
   @Action
@@ -70,13 +64,13 @@ public class StreamxGitHubAction {
       throws GitHubActionException {
     Optional<String> sourceProvider = inputs.get(INGESTION_SOURCE_PROVIDER);
     if (sourceProvider.isPresent()) {
-      commands.notice("Starting StreamX publish action");
+      commands.notice(msg.startingPublishAction());
       executeWithSourceProvider(commands, inputs, context, null);
-      commands.notice("StreamX publish action has finished");
+      commands.notice(msg.publishActionFinished());
     } else {
-      commands.notice("Starting StreamX unpublish action");
+      commands.notice(msg.startingUnpublishAction());
       executeUnpublish(commands, inputs);
-      commands.notice("StreamX unpublish action has finished");
+      commands.notice(msg.unpublishActionFinished());
     }
   }
 
@@ -96,13 +90,13 @@ public class StreamxGitHubAction {
     try (StreamxClient streamxClient = streamxClientProvider.createStreamxClient(
         streamxIngestionUrl, streamxIngestionToken)) {
       DataSourceProvider dataSourceProvider = getDataSourceProvider(inputs);
-      log.debugf("Using data source provider '%s'", dataSourceProvider.getName());
+      log.debug(msg.usingDataSourceProvider(dataSourceProvider.getName()));
       List<CloudEvent> ingestionPayload = dataSourceProvider.createPayload(inputs, context,
           payload);
       if (Objects.isNull(ingestionPayload) || ingestionPayload.isEmpty()) {
-        log.info("No payload messages to publish.");
+        log.info(msg.noPayloadMessagesToPublish());
       } else {
-        log.infof("Found %d payload messages for ingestion.", ingestionPayload.size());
+        log.info(msg.foundPayloadMessages(ingestionPayload.size()));
         ingestionPayload.forEach(event -> logMessageNotice(commands, event));
 
         Publisher publisher = streamxClient.newPublisher();
@@ -110,7 +104,7 @@ public class StreamxGitHubAction {
         chunkedPayload.forEach(partition -> sendChunk(commands, publisher, partition));
       }
     } catch (StreamxClientException exc) {
-      String errMsg = "Failed to init StreamX publisher: " + exc.getMessage();
+      String errMsg = msg.failedToInitPublisher(exc.getMessage());
       log.error(errMsg, exc);
       commands.error(errMsg);
       throw new GitHubActionException(errMsg, exc);
@@ -144,13 +138,13 @@ public class StreamxGitHubAction {
 
       Publisher publisher = streamxClient.newPublisher();
       publisher.send(unpublishEvent);
-      commands.notice(String.format(PUBLISHING_SUCCESSFUL_MSG_FMT, key));
+      commands.notice(msg.cloudEventSentSuccessfully(key));
     } catch (GitHubActionException exc) {
       log.error(exc.getMessage(), exc);
       commands.error(exc.getMessage());
       throw exc;
     } catch (StreamxClientException exc) {
-      String errMsg = "Failed to execute StreamX client: " + exc.getMessage();
+      String errMsg = msg.failedToExecuteStreamxClient(exc.getMessage());
       log.error(errMsg, exc);
       commands.error(errMsg);
       throw new GitHubActionException(errMsg, exc);
@@ -164,11 +158,11 @@ public class StreamxGitHubAction {
       chunk.forEach(event -> {
         String subject = event.getSubject();
         if (subject != null) {
-          commands.notice(String.format(PUBLISHING_SUCCESSFUL_MSG_FMT, subject));
+          commands.notice(msg.cloudEventSentSuccessfully(subject));
         }
       });
     } catch (StreamxClientException exc) {
-      String errMsg = "Failed to execute StreamX client: " + exc.getMessage();
+      String errMsg = msg.failedToExecuteStreamxClient(exc.getMessage());
       log.error(errMsg, exc);
       commands.error(errMsg);
     }
@@ -188,8 +182,7 @@ public class StreamxGitHubAction {
       long batchSizeLimit = ingestionConfig.batchSourceProviderBatchSizeInBytes();
       if (size > batchSizeLimit) {
         String subject = Optional.ofNullable(event.getSubject()).orElse("Unknown");
-        log.debugf("Ingestion payload size of subject [%s] exceeds limit of %d.",
-            subject, batchSizeLimit);
+        log.debug(msg.payloadSizeExceedsLimit(subject, batchSizeLimit));
         continue;
       }
       if ((batchSize + size) > batchSizeLimit) {
@@ -209,7 +202,7 @@ public class StreamxGitHubAction {
   private int calculateEventSize(CloudEvent event) throws GitHubActionException {
     byte[] serialized = EVENT_FORMAT.serialize(event);
     if (serialized == null) {
-      throw new GitHubActionException("Failed to serialize CloudEvent for size calculation");
+      throw new GitHubActionException(msg.failedToSerializeCloudEvent());
     }
     return serialized.length;
   }
@@ -217,19 +210,18 @@ public class StreamxGitHubAction {
   private void logMessageNotice(Commands commands, CloudEvent event) {
     String subject = event.getSubject() != null ? event.getSubject() : StringUtils.EMPTY;
     String type = event.getType() != null ? event.getType() : StringUtils.EMPTY;
-    commands.notice("Sending cloudevent: subject='%s', type='%s'"
-        .formatted(subject, type));
+    commands.notice(msg.sendingCloudEvent(subject, type));
   }
 
   private DataSourceProvider getDataSourceProvider(Inputs inputs) throws GitHubActionException {
     String sourceProviderName = Optional.of(inputs).map(i -> i.get(INGESTION_SOURCE_PROVIDER))
         .filter(Optional::isPresent).map(Optional::get).orElseThrow(
             () -> new MissingRequiredInputException(
-                String.format(MISSING_INPUT_PARAMETER_ERR_MSG_FMT, INGESTION_SOURCE_PROVIDER)));
+                msg.missingRequiredInputParameter(INGESTION_SOURCE_PROVIDER)));
     return dataSourceProviders.stream()
         .filter(provider -> StringUtils.equals(sourceProviderName, provider.getName())).findFirst()
         .orElseThrow(() -> new UnsupportedOperationException(
-            String.format(UNSUPPORTED_DATA_SOURCE_PROVIDER_ERR_MSG_FMT, sourceProviderName)));
+            msg.unsupportedDataSourceProvider(sourceProviderName)));
   }
 
   private void assertRequiredInputParameters(Inputs inputs, String... inputNames)
@@ -238,7 +230,7 @@ public class StreamxGitHubAction {
       Optional<String> inputOpt = inputs.get(inputName);
       if (inputOpt.isEmpty()) {
         throw new MissingRequiredInputException(
-            String.format(MISSING_INPUT_PARAMETER_ERR_MSG_FMT, inputName));
+            msg.missingRequiredInputParameter(inputName));
       }
     }
   }

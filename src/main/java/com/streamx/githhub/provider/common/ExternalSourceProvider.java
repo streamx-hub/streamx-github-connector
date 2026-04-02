@@ -4,6 +4,7 @@ import static com.streamx.githhub.Constants.EVENT_TYPE;
 import static com.streamx.githhub.Constants.EXTERNAL_RESOURCE_URL;
 import static com.streamx.githhub.Constants.INGESTION_MESSAGE_KEY;
 import static com.streamx.githhub.Constants.STREAMX_INGESTION_URL;
+import static com.streamx.i18n.MessageProvider.msg;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.streamx.exception.GitHubActionException;
@@ -57,10 +58,10 @@ public class ExternalSourceProvider extends AbstractSourceProvider {
     String externalUrl = getInputString(inputs, EXTERNAL_RESOURCE_URL);
     String messageKey = getInputString(inputs, INGESTION_MESSAGE_KEY);
     if (log.isDebugEnabled()) {
-      log.debug("Creating ingestion payload for options:");
-      log.debug("event type: " + eventType);
-      log.debug("externalUrl: " + externalUrl);
-      log.debug("key: " + messageKey);
+      log.debug(msg.creatingIngestionPayload());
+      log.debug(msg.debugEventType(eventType));
+      log.debug(msg.debugExternalUrl(externalUrl));
+      log.debug(msg.debugKey(messageKey));
     }
     ExternalUrlPayload externalUrlPayload = new ExternalUrlPayload(httpClient, eventType,
         externalUrl);

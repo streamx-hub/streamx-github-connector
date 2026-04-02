@@ -1,5 +1,7 @@
 package com.streamx.ingestion.payload;
 
+import static com.streamx.i18n.MessageProvider.msg;
+
 import com.streamx.exception.GitHubActionException;
 import com.streamx.ingestion.IngestionPayload;
 import io.cloudevents.CloudEvent;
@@ -37,11 +39,11 @@ public class FilePayload implements IngestionPayload {
   public CloudEvent resolve() throws GitHubActionException {
     byte[] bytes = readBytes(absolutePath);
     if (log.isDebugEnabled()) {
-      log.debugf("Read file: %s, bytes length: %d", absolutePath, bytes.length);
+      log.debug(msg.readFileDebug(absolutePath, bytes.length));
     }
     CloudEvent event = CloudEventFactory.createPublishEvent(eventType, filePath, bytes);
     if (log.isDebugEnabled()) {
-      log.debugf("Cloud event: type=%s, subject=%s", event.getType(), event.getSubject());
+      log.debug(msg.cloudEventDebug(event.getType(), event.getSubject()));
     }
     return event;
   }
@@ -51,11 +53,9 @@ public class FilePayload implements IngestionPayload {
     try {
       return Files.readAllBytes(path);
     } catch (NoSuchFileException e) {
-      throw new GitHubActionException(String.format("Can not read file %s: %s",
-          data, e.getMessage()), e);
+      throw new GitHubActionException(msg.cannotReadFile(data, e.getMessage()), e);
     } catch (IOException e) {
-      throw new GitHubActionException(String.format("Failed to read file %s: %s",
-          data, e.getMessage()), e);
+      throw new GitHubActionException(msg.failedToReadFile(data, e.getMessage()), e);
     }
   }
 

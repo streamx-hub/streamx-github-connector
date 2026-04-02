@@ -1,13 +1,12 @@
 package com.streamx.githhub.provider;
 
+import static com.streamx.i18n.MessageProvider.msg;
+
 import com.streamx.exception.MissingRequiredInputException;
 import io.quarkiverse.githubaction.Inputs;
 import java.util.Optional;
 
 public abstract class AbstractSourceProvider implements DataSourceProvider {
-
-  public static final String MISSING_INPUT_PARAMETER_ERR_MSG_FMT =
-      "Provider is missing required input parameter: %s";
 
   protected void assertProviderRequiredInputParameters(Inputs inputs, String... inputNames)
       throws MissingRequiredInputException {
@@ -15,7 +14,7 @@ public abstract class AbstractSourceProvider implements DataSourceProvider {
       Optional<String> inputOpt = inputs.get(inputName);
       if (inputOpt.isEmpty()) {
         throw new MissingRequiredInputException(
-            String.format(MISSING_INPUT_PARAMETER_ERR_MSG_FMT, inputName));
+            msg.providerMissingRequiredInput(inputName));
       }
     }
   }

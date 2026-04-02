@@ -1,6 +1,7 @@
 package com.streamx.githhub.provider.common;
 
 import static com.streamx.githhub.Constants.EVENT_TYPE;
+import static com.streamx.i18n.MessageProvider.msg;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.streamx.exception.GitHubActionException;
@@ -52,10 +53,10 @@ public class BatchSourceProvider extends AbstractSourceProvider {
       String workspace = getWorkspace(inputs, context.getGitHubWorkspace());
       String[] includePatterns = getIncludePatterns(inputs);
       if (log.isDebugEnabled()) {
-        log.debug("Creating ingestion payload for options:");
-        log.debug("event type: " + eventType);
-        log.debug("workspace: " + workspace);
-        log.debug("include patterns: " + includePatterns);
+        log.debug(msg.creatingIngestionPayload());
+        log.debug(msg.debugEventType(eventType));
+        log.debug(msg.debugWorkspace(workspace));
+        log.debug(msg.debugIncludePatterns(String.valueOf(includePatterns)));
       }
       Set<String> paths = FilesUtils.listFilteredFiles(workspace, includePatterns);
       return transformToCloudEvents(paths, eventType, workspace);

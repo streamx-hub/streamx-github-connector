@@ -1,5 +1,7 @@
 package com.streamx.ingestion.payload;
 
+import static com.streamx.i18n.MessageProvider.msg;
+
 import com.streamx.exception.GitHubActionException;
 import com.streamx.ingestion.IngestionPayload;
 import io.cloudevents.CloudEvent;
@@ -49,12 +51,12 @@ public class ExternalUrlPayload implements IngestionPayload {
   public CloudEvent resolve() throws GitHubActionException {
     byte[] bytes = requestBytes();
     if (log.isDebugEnabled()) {
-      log.debugf("Read external resource: %s, bytes length: %d", url, bytes.length);
+      log.debug(msg.readExternalResourceDebug(url, bytes.length));
     }
     String subject = Objects.toString(key, url);
     CloudEvent event = CloudEventFactory.createPublishEvent(eventType, subject, bytes);
     if (log.isDebugEnabled()) {
-      log.debugf("Cloud event: type=%s, subject=%s", event.getType(), event.getSubject());
+      log.debug(msg.cloudEventDebug(event.getType(), event.getSubject()));
     }
     return event;
   }
@@ -70,8 +72,8 @@ public class ExternalUrlPayload implements IngestionPayload {
       byteArray = EntityUtils.toByteArray(response.getEntity());
     } catch (IOException exc) {
       log.error(exc.getMessage(), exc);
-      throw new GitHubActionException(String.format(
-          "Request for external resource %s data has failed: %s", url, exc.getMessage()));
+      throw new GitHubActionException(
+          msg.externalResourceRequestFailed(url, exc.getMessage()));
     }
     return byteArray;
   }
