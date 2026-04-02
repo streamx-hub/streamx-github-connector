@@ -21,7 +21,7 @@ public class EmptyPayload implements IngestionPayload {
 
   @Override
   public CloudEvent resolve() throws GitHubActionException {
-    CloudEvent event = CloudEventFactory.createEventWithKey(eventType, subject);
+    CloudEvent event = CloudEventFactory.createEmptyEvent(eventType, subject);
     if (log.isDebugEnabled()) {
       log.debug(msg.cloudEventDebug(event.getType(), event.getSubject()));
     }

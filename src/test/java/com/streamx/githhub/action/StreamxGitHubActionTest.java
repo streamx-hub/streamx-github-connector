@@ -112,7 +112,7 @@ class StreamxGitHubActionTest {
     mockIngestWithSourceProviderInputParameters();
 
     CloudEvent event = CloudEventFactory.createEventWithData(
-        TEST_EVENT_TYPE, "/test/streamx.key", "Test content".getBytes());
+        TEST_EVENT_TYPE, "/test/streamx.html", "Test content".getBytes());
     when(dataSourceProvider.createPayload(inputs, context, null))
         .thenReturn(List.of(event));
 
@@ -122,10 +122,10 @@ class StreamxGitHubActionTest {
     verify(publisher, times(1)).send(anyList());
   }
 
-  // --- Ingest with key tests ---
+  // --- Ingest with subject tests ---
 
   @Test
-  public void testIngestWithKeyShouldValidateKey() throws GitHubActionException {
+  public void testIngestWithSubjectShouldValidateSubject() throws GitHubActionException {
     lenient().when(inputs.get(Constants.STREAMX_INGESTION_URL))
         .thenReturn(Optional.of("https://ingestion.streamx.com"));
     lenient().when(inputs.get(Constants.EVENT_TYPE))
@@ -138,15 +138,15 @@ class StreamxGitHubActionTest {
   }
 
   @Test
-  public void testIngestWithKeyShouldSendMessage()
+  public void testIngestWithSubjectShouldSendMessage()
       throws StreamxClientException, GitHubActionException {
-    mockIngestWithKeyInputParameters();
+    mockIngestWithSubjectInputParameters();
 
     action.onEvent(commands, inputs, context);
 
     verify(streamxClient, times(1)).newPublisher();
     verify(publisher, times(1)).send(argThat((CloudEvent event) ->
-        "page_key".equals(event.getSubject())));
+        "pages/my-page.html".equals(event.getSubject())));
   }
 
   // --- Sync tests (onPullRequest) ---
@@ -165,7 +165,7 @@ class StreamxGitHubActionTest {
     mockSyncInputParameters();
 
     CloudEvent event = CloudEventFactory.createEventWithData(
-        TEST_EVENT_TYPE, "/test/streamx.key", "Test content".getBytes());
+        TEST_EVENT_TYPE, "/test/streamx.html", "Test content".getBytes());
     when(dataSourceProvider.createPayload(inputs, context, eventPayload))
         .thenReturn(List.of(event));
 
@@ -183,7 +183,7 @@ class StreamxGitHubActionTest {
     when(ingestionConfig.batchSourceProviderBatchSizeInBytes()).thenReturn(400L);
 
     CloudEvent event = CloudEventFactory.createEventWithData(
-        TEST_EVENT_TYPE, "/test/streamx.key", "Test content".getBytes());
+        TEST_EVENT_TYPE, "/test/streamx.html", "Test content".getBytes());
     when(dataSourceProvider.createPayload(inputs, context, eventPayload))
         .thenReturn(List.of(event, event, event));
 
@@ -201,11 +201,11 @@ class StreamxGitHubActionTest {
     when(ingestionConfig.batchSourceProviderBatchSizeInBytes()).thenReturn(400L);
 
     CloudEvent event = CloudEventFactory.createEventWithData(
-        TEST_EVENT_TYPE, "/test/streamx.key", "Test content".getBytes());
+        TEST_EVENT_TYPE, "/test/streamx.html", "Test content".getBytes());
     byte[] largeContent = new byte[500];
     java.util.Arrays.fill(largeContent, (byte) 'X');
     CloudEvent invalidEvent = CloudEventFactory.createEventWithData(
-        TEST_EVENT_TYPE, "/test/streamx2.key", largeContent);
+        TEST_EVENT_TYPE, "/test/streamx2.html", largeContent);
     when(dataSourceProvider.createPayload(inputs, context, eventPayload))
         .thenReturn(List.of(event, invalidEvent));
 
@@ -241,11 +241,11 @@ class StreamxGitHubActionTest {
         .thenReturn(Optional.of(sourceProvider));
   }
 
-  private void mockIngestWithKeyInputParameters() {
+  private void mockIngestWithSubjectInputParameters() {
     mockBaseInputParameters();
-    String pageKey = "page_key";
-    lenient().when(inputs.getRequired(Constants.INGESTION_SUBJECT)).thenReturn(pageKey);
-    lenient().when(inputs.get(Constants.INGESTION_SUBJECT)).thenReturn(Optional.of(pageKey));
+    String subject = "pages/my-page.html";
+    lenient().when(inputs.getRequired(Constants.INGESTION_SUBJECT)).thenReturn(subject);
+    lenient().when(inputs.get(Constants.INGESTION_SUBJECT)).thenReturn(Optional.of(subject));
   }
 
   private void mockSyncInputParameters() {

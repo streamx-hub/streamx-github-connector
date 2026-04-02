@@ -27,7 +27,7 @@ public class CloudEventFactory {
         .build();
   }
 
-  public static CloudEvent createEventWithKey(String eventType, String subject) {
+  public static CloudEvent createEmptyEvent(String eventType, String subject) {
     return CloudEventBuilder.v1()
         .withId(UUID.randomUUID().toString())
         .withSource(EVENT_SOURCE)

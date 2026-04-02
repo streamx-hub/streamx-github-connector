@@ -67,7 +67,7 @@ public class StreamxGitHubAction {
     if (sourceProvider.isPresent()) {
       executeWithSourceProvider(commands, inputs, context, null);
     } else {
-      executeWithKey(commands, inputs);
+      executeWithSubject(commands, inputs);
     }
     commands.notice(msg.ingestActionFinished());
   }
@@ -113,7 +113,7 @@ public class StreamxGitHubAction {
     }
   }
 
-  private void executeWithKey(Commands commands, Inputs inputs) throws GitHubActionException {
+  private void executeWithSubject(Commands commands, Inputs inputs) throws GitHubActionException {
     try {
       assertRequiredInputParameters(inputs, STREAMX_INGESTION_URL, EVENT_TYPE,
           INGESTION_SUBJECT);
@@ -129,9 +129,9 @@ public class StreamxGitHubAction {
 
     try (StreamxClient streamxClient = streamxClientProvider.createStreamxClient(
         streamxIngestionUrl, streamxIngestionToken)) {
-      EmptyPayload keyPayload = new EmptyPayload(eventType, subject);
+      EmptyPayload emptyPayload = new EmptyPayload(eventType, subject);
 
-      CloudEvent event = keyPayload.resolve();
+      CloudEvent event = emptyPayload.resolve();
       logMessageNotice(commands, event);
 
       Publisher publisher = streamxClient.newPublisher();

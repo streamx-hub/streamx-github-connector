@@ -124,13 +124,13 @@ class ExternalSourceProviderTest extends AbstractSourceProviderTest {
     when(inputs.get(Constants.EXTERNAL_RESOURCE_URL)).thenReturn(
         Optional.of("https://test.dev/my/resource"));
     when(inputs.get(Constants.INGESTION_SUBJECT)).thenReturn(
-        Optional.of("my/resource/key"));
+        Optional.of("my/resource/asset.js"));
 
     List<CloudEvent> result = provider.createPayload(inputs, context, payload);
     assertNotNull(result);
     assertEquals(1, result.size());
     assertEquals(TEST_EVENT_TYPE, result.get(0).getType());
-    assertEquals("my/resource/key", result.get(0).getSubject());
+    assertEquals("my/resource/asset.js", result.get(0).getSubject());
   }
 
 }
