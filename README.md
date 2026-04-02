@@ -8,7 +8,7 @@ Detail information please check [Quarkus GitHub Action](https://docs.quarkiverse
 ## **Usage**
 
 For detail usage information please check streamx-common-github-actions documentation at section
-[Create StreamX Connector GitHub Action](https://github.com/streamx-dev/streamx-common-github-actions?tab=readme-ov-file#create-streamx-connector-github-action)
+[Create StreamX Connector GitHub Action](https://github.com/streamx-hub/streamx-common-github-actions?tab=readme-ov-file#create-streamx-github-connector-action)
 
 ## **Releasing**
 

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>dev.streamx</groupId>
-  <artifactId>streamx-connector-github</artifactId>
-  <version>1.0.4-SNAPSHOT</version>
+  <groupId>com.streamx</groupId>
+  <artifactId>streamx-github-connector</artifactId>
+  <version>2.0.0-SNAPSHOT</version>
   <name>StreamX Connector GitHub</name>
 
   <properties>
@@ -21,7 +21,8 @@
     <quarkus.github.action.version>2.6.0</quarkus.github.action.version>
     <skipITs>true</skipITs>
     <surefire-plugin.version>3.5.3</surefire-plugin.version>
-    <streamx.ingestion.client.version>1.1.1</streamx.ingestion.client.version>
+    <cloudevents.version>4.0.1</cloudevents.version>
+    <streamx.ingestion.client.version>2.0.31</streamx.ingestion.client.version>
   </properties>
 
   <dependencyManagement>
@@ -43,9 +44,19 @@
       <version>${json-path.version}</version>
     </dependency>
     <dependency>
-      <groupId>dev.streamx</groupId>
+      <groupId>com.streamx</groupId>
       <artifactId>ingestion-client</artifactId>
       <version>${streamx.ingestion.client.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.cloudevents</groupId>
+      <artifactId>cloudevents-core</artifactId>
+      <version>${cloudevents.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.cloudevents</groupId>
+      <artifactId>cloudevents-json-jackson</artifactId>
+      <version>${cloudevents.version}</version>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
@@ -198,6 +209,9 @@
             </goals>
             <configuration>
               <dataFile>${project.build.directory}/jacoco-quarkus.exec</dataFile>
+              <excludes>
+                <exclude>com/streamx/i18n/MessageProvider.class</exclude>
+              </excludes>
               <rules>
                 <rule>
                   <element>BUNDLE</element>
@@ -256,9 +270,9 @@
   </build>
 
   <scm>
-    <connection>scm:git:git@github.com:streamx-dev/streamx-connector-github.git</connection>
-    <developerConnection>scm:git:git@github.com:streamx-dev/streamx-connector-github.git</developerConnection>
-    <url>https://github.com/streamx-dev/streamx-connector-github</url>
+    <connection>scm:git:git@github.com:streamx-hub/streamx-github-connector.git</connection>
+    <developerConnection>scm:git:git@github.com:streamx-hub/streamx-github-connector.git</developerConnection>
+    <url>https://github.com/streamx-hub/streamx-github-connector</url>
     <tag>HEAD</tag>
   </scm>
 
