@@ -1,5 +1,6 @@
 package com.streamx.githhub.provider.git;
 
+import static com.streamx.githhub.Constants.DELETED_EVENT_TYPE;
 import static com.streamx.githhub.Constants.EVENT_TYPE;
 import static com.streamx.githhub.Constants.INGESTION_INCLUDE_PATTERNS;
 import static com.streamx.i18n.MessageProvider.msg;
@@ -61,6 +62,8 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
       try {
         int commits = pullRequest.getPullRequest().getCommits();
         String eventType = getInputString(inputs, EVENT_TYPE);
+        String deletedEventType = Optional.ofNullable(
+            getInputString(inputs, DELETED_EVENT_TYPE)).orElse(eventType);
 
         String workspace = getWorkspace(inputs, context.getGitHubWorkspace());
 
@@ -70,7 +73,8 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
           includePatterns = objectMapper.readValue(filePatternsInputOpt.get(), String[].class);
         }
         DiffResult diffResult = gitService.getDiff(workspace, commits);
-        return processDiffResult(diffResult, includePatterns, workspace, eventType);
+        return processDiffResult(
+            diffResult, includePatterns, workspace, eventType, deletedEventType);
       } catch (IOException exc) {
         log.error(exc.getMessage(), exc);
         return Collections.emptyList();
@@ -81,15 +85,15 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
   }
 
   private List<CloudEvent> processDiffResult(DiffResult diffResult,
-      String[] includePatterns, String workspace, String eventType) {
-    List<CloudEvent> result = new ArrayList<>();
+      String[] includePatterns, String workspace,
+      String eventType, String deletedEventType) {
     List<CloudEvent> modifiedMessages = transformToCloudEvents(
         diffResult.getModifiedPaths(),
         includePatterns, workspace, eventType, true);
-    result.addAll(modifiedMessages);
+    List<CloudEvent> result = new ArrayList<>(modifiedMessages);
     List<CloudEvent> deletedMessages = transformToCloudEvents(
         diffResult.getDeletedPaths(),
-        includePatterns, workspace, eventType, false);
+        includePatterns, workspace, deletedEventType, false);
     result.addAll(deletedMessages);
     return result;
   }

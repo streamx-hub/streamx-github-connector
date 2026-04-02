@@ -36,6 +36,8 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
 
   private static final String TEST_EVENT_TYPE =
       "com.streamx.blueprints.web-resource.published.v1";
+  private static final String TEST_DELETED_EVENT_TYPE =
+      "com.streamx.blueprints.web-resource.unpublished.v1";
   private static final DiffResult EMPTY_DIFF_RESULT = new DiffResult();
   private PullRequestDiffDataSourceProvider provider;
 
@@ -53,6 +55,8 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
     provider.gitService = gitService;
 
     lenient().when(pullRequestPayload.getPullRequest()).thenReturn(ghPullRequest);
+    lenient().when(inputs.get(Constants.DELETED_EVENT_TYPE))
+        .thenReturn(Optional.empty());
   }
 
   @Test
@@ -103,6 +107,8 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
         Optional.of("[\"styles/*.css\"]"));
     when(inputs.get(Constants.INGESTION_WORKSPACE)).thenReturn(
         Optional.of("/opt/streamx/ingestion"));
+    lenient().when(inputs.get(Constants.DELETED_EVENT_TYPE))
+        .thenReturn(Optional.empty());
     when(ghPullRequest.getCommits()).thenReturn(1);
     when(gitService.getDiff(eq("/opt/streamx/ingestion"), eq(1))).thenReturn(EMPTY_DIFF_RESULT);
     List<CloudEvent> result = provider.createPayload(inputs, context, pullRequestPayload);
@@ -168,6 +174,37 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
       assertEquals(TEST_EVENT_TYPE, event.getType());
       assertTrue(event.getData() == null);
     });
+  }
+
+  @Test
+  public void testShouldUseDeletedEventTypeForDeletedFiles()
+      throws GitHubActionException, IOException {
+    Path testWorkspacePath = getTestWorkspacePath();
+    String testWorkspace = testWorkspacePath.toAbsolutePath().toString();
+
+    when(inputs.get(Constants.STREAMX_INGESTION_URL)).thenReturn(
+        Optional.of("https://ingestion.streamx.com"));
+    when(inputs.get(Constants.EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_EVENT_TYPE));
+    when(inputs.get(Constants.DELETED_EVENT_TYPE)).thenReturn(
+        Optional.of(TEST_DELETED_EVENT_TYPE));
+    when(inputs.get(Constants.INGESTION_WORKSPACE))
+        .thenReturn(Optional.of(testWorkspace));
+    when(inputs.get(Constants.INGESTION_INCLUDE_PATTERNS)).thenReturn(
+        Optional.of("[\"**.css\"]"));
+    when(ghPullRequest.getCommits()).thenReturn(1);
+    DiffResult diffResult = mock(DiffResult.class);
+    when(gitService.getDiff(eq(testWorkspace), eq(1))).thenReturn(diffResult);
+    when(diffResult.getDeletedPaths()).thenReturn(
+        Set.of("test_2/file_2_1.css"));
+
+    List<CloudEvent> result = provider.createPayload(
+        inputs, context, pullRequestPayload);
+    assertFalse(result.isEmpty());
+    assertEquals(1, result.size());
+    assertEquals(TEST_DELETED_EVENT_TYPE, result.get(0).getType());
+    assertEquals("test_2/file_2_1.css", result.get(0).getSubject());
+    assertTrue(result.get(0).getData() == null);
   }
 
 }

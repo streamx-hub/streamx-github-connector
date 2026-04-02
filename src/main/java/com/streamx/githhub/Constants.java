@@ -6,6 +6,7 @@ public interface Constants {
   String STREAMX_INGESTION_TOKEN = "streamx-ingestion-token";
 
   String EVENT_TYPE = "event-type";
+  String DELETED_EVENT_TYPE = "deleted-event-type";
   String INGESTION_WORKSPACE = "workspace";
 
   String INGESTION_SOURCE_PROVIDER = "source-provider";
