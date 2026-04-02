@@ -56,7 +56,7 @@ public class FontResourceToLocalStreamXPublishTestIT {
     @Override
     public Inputs createInputs() {
       return new DefaultTestInputs(Map.of(
-          Inputs.ACTION, "publish",
+          Inputs.ACTION, "ingest",
           Constants.STREAMX_INGESTION_URL, "http://ingestion.127.0.0.1.nip.io",
           Constants.INGESTION_INCLUDE_PATTERNS, "[\"fonts/*.woff2\"]",
           Constants.INGESTION_CHANNEL, "web-resources",

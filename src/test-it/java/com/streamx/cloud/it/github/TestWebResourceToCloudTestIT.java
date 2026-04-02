@@ -58,7 +58,7 @@ public class TestWebResourceToCloudTestIT {
     @Override
     public Inputs createInputs() {
       return new DefaultTestInputs(Map.of(
-          Inputs.ACTION, "publish",
+          Inputs.ACTION, "ingest",
           Constants.INGESTION_INCLUDE_PATTERNS, "[\"fonts/*.woff2\"]",
           Constants.INGESTION_CHANNEL, "web-resources",
           Constants.INGESTION_TYPE, "web-resource/static",
