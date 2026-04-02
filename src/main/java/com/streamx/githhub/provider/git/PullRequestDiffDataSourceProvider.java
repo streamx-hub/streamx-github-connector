@@ -95,14 +95,14 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
   }
 
   private List<CloudEvent> transformToCloudEvents(Set<String> paths, String[] includePatterns,
-      String workspace, String eventType, boolean isPublish) {
+      String workspace, String eventType, boolean hasContent) {
     if (Objects.isNull(paths) || paths.isEmpty()) {
       return Collections.emptyList();
     }
     return paths.stream()
         .filter(path -> Objects.isNull(includePatterns) || FilesUtils.isValidPath(path,
             includePatterns))
-        .map(path -> getIngestionPayload(isPublish, workspace, path, eventType))
+        .map(path -> getIngestionPayload(hasContent, workspace, path, eventType))
         .map(payload -> {
           try {
             return payload.resolve();
@@ -115,9 +115,9 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
         .collect(Collectors.toList());
   }
 
-  private IngestionPayload getIngestionPayload(boolean isPublish, String workspace,
+  private IngestionPayload getIngestionPayload(boolean hasContent, String workspace,
       String path, String eventType) {
-    if (!isPublish) {
+    if (!hasContent) {
       return new KeyPayload(eventType, path);
     } else {
       return new FilePayload(eventType, workspace, path);

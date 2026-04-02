@@ -63,15 +63,13 @@ public class StreamxGitHubAction {
   void onEvent(Commands commands, Inputs inputs, Context context)
       throws GitHubActionException {
     Optional<String> sourceProvider = inputs.get(INGESTION_SOURCE_PROVIDER);
+    commands.notice(msg.startingIngestAction());
     if (sourceProvider.isPresent()) {
-      commands.notice(msg.startingPublishAction());
       executeWithSourceProvider(commands, inputs, context, null);
-      commands.notice(msg.publishActionFinished());
     } else {
-      commands.notice(msg.startingUnpublishAction());
-      executeUnpublish(commands, inputs);
-      commands.notice(msg.unpublishActionFinished());
+      executeWithKey(commands, inputs);
     }
+    commands.notice(msg.ingestActionFinished());
   }
 
   private void executeWithSourceProvider(Commands commands, Inputs inputs, Context context,
@@ -94,7 +92,7 @@ public class StreamxGitHubAction {
       List<CloudEvent> ingestionPayload = dataSourceProvider.createPayload(inputs, context,
           payload);
       if (Objects.isNull(ingestionPayload) || ingestionPayload.isEmpty()) {
-        log.info(msg.noPayloadMessagesToPublish());
+        log.info(msg.noPayloadMessagesToIngest());
       } else {
         log.info(msg.foundPayloadMessages(ingestionPayload.size()));
         ingestionPayload.forEach(event -> logMessageNotice(commands, event));
@@ -104,7 +102,7 @@ public class StreamxGitHubAction {
         chunkedPayload.forEach(partition -> sendChunk(commands, publisher, partition));
       }
     } catch (StreamxClientException exc) {
-      String errMsg = msg.failedToInitPublisher(exc.getMessage());
+      String errMsg = msg.failedToInitIngestion(exc.getMessage());
       log.error(errMsg, exc);
       commands.error(errMsg);
       throw new GitHubActionException(errMsg, exc);
@@ -115,7 +113,7 @@ public class StreamxGitHubAction {
     }
   }
 
-  private void executeUnpublish(Commands commands, Inputs inputs) throws GitHubActionException {
+  private void executeWithKey(Commands commands, Inputs inputs) throws GitHubActionException {
     try {
       assertRequiredInputParameters(inputs, STREAMX_INGESTION_URL, EVENT_TYPE,
           INGESTION_MESSAGE_KEY);
@@ -131,13 +129,13 @@ public class StreamxGitHubAction {
 
     try (StreamxClient streamxClient = streamxClientProvider.createStreamxClient(
         streamxIngestionUrl, streamxIngestionToken)) {
-      KeyPayload unpublishPayload = new KeyPayload(eventType, key);
+      KeyPayload keyPayload = new KeyPayload(eventType, key);
 
-      CloudEvent unpublishEvent = unpublishPayload.resolve();
-      logMessageNotice(commands, unpublishEvent);
+      CloudEvent event = keyPayload.resolve();
+      logMessageNotice(commands, event);
 
       Publisher publisher = streamxClient.newPublisher();
-      publisher.send(unpublishEvent);
+      publisher.send(event);
       commands.notice(msg.cloudEventSentSuccessfully(key));
     } catch (GitHubActionException exc) {
       log.error(exc.getMessage(), exc);

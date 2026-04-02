@@ -15,20 +15,12 @@ public final class MessageProvider {
     return "StreamX sync action has finished";
   }
 
-  public String startingPublishAction() {
-    return "Starting StreamX publish action";
+  public String startingIngestAction() {
+    return "Starting StreamX ingest action";
   }
 
-  public String publishActionFinished() {
-    return "StreamX publish action has finished";
-  }
-
-  public String startingUnpublishAction() {
-    return "Starting StreamX unpublish action";
-  }
-
-  public String unpublishActionFinished() {
-    return "StreamX unpublish action has finished";
+  public String ingestActionFinished() {
+    return "StreamX ingest action has finished";
   }
 
 
@@ -63,8 +55,8 @@ public final class MessageProvider {
   }
 
 
-  public String failedToInitPublisher(String message) {
-    return String.format("Failed to init StreamX publisher: %s", message);
+  public String failedToInitIngestion(String message) {
+    return String.format("Failed to init StreamX ingestion: %s", message);
   }
 
   public String failedToExecuteStreamxClient(String message) {
@@ -76,8 +68,8 @@ public final class MessageProvider {
   }
 
 
-  public String noPayloadMessagesToPublish() {
-    return "No payload messages to publish.";
+  public String noPayloadMessagesToIngest() {
+    return "No payload messages to ingest.";
   }
 
   public String foundPayloadMessages(int count) {

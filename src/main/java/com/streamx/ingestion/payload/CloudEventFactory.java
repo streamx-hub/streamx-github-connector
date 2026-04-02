@@ -13,7 +13,7 @@ public class CloudEventFactory {
   private static final URI EVENT_SOURCE = URI.create("streamx-connector-github");
   private static final String DATA_CONTENT_TYPE = "application/json";
 
-  public static CloudEvent createPublishEvent(String eventType, String subject, byte[] content) {
+  public static CloudEvent createEventWithData(String eventType, String subject, byte[] content) {
     String base64Content = Base64.getEncoder().encodeToString(content);
     String dataJson = "{\"content\":\"" + base64Content + "\"}";
     return CloudEventBuilder.v1()
@@ -27,7 +27,7 @@ public class CloudEventFactory {
         .build();
   }
 
-  public static CloudEvent createUnpublishEvent(String eventType, String subject) {
+  public static CloudEvent createEventWithKey(String eventType, String subject) {
     return CloudEventBuilder.v1()
         .withId(UUID.randomUUID().toString())
         .withSource(EVENT_SOURCE)

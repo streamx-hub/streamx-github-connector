@@ -119,7 +119,7 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
   }
 
   @Test
-  public void testShouldCreatePublishIngestionMessages() throws GitHubActionException, IOException {
+  public void testShouldCreateDataIngestionMessages() throws GitHubActionException, IOException {
     Path testWorkspacePath = getTestWorkspacePath();
     String testWorkspace = testWorkspacePath.toAbsolutePath().toString();
 
@@ -142,7 +142,7 @@ class PullRequestDiffSourceProviderTest extends AbstractSourceProviderTest {
   }
 
   @Test
-  public void testShouldCreateUnpublishIngestionMessages()
+  public void testShouldCreateKeyOnlyIngestionMessages()
       throws GitHubActionException, IOException {
     Path testWorkspacePath = getTestWorkspacePath();
     String testWorkspace = testWorkspacePath.toAbsolutePath().toString();
