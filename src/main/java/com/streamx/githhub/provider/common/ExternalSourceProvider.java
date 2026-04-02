@@ -2,7 +2,7 @@ package com.streamx.githhub.provider.common;
 
 import static com.streamx.githhub.Constants.EVENT_TYPE;
 import static com.streamx.githhub.Constants.EXTERNAL_RESOURCE_URL;
-import static com.streamx.githhub.Constants.INGESTION_MESSAGE_KEY;
+import static com.streamx.githhub.Constants.INGESTION_SUBJECT;
 import static com.streamx.githhub.Constants.STREAMX_INGESTION_URL;
 import static com.streamx.i18n.MessageProvider.msg;
 
@@ -29,7 +29,7 @@ public class ExternalSourceProvider extends AbstractSourceProvider {
   private static final Logger log = Logger.getLogger(ExternalSourceProvider.class);
 
   private static final String[] PROVIDER_REQUIRED_INPUT_PARAMETERS = new String[]{
-      STREAMX_INGESTION_URL, EVENT_TYPE, EXTERNAL_RESOURCE_URL, INGESTION_MESSAGE_KEY};
+      STREAMX_INGESTION_URL, EVENT_TYPE, EXTERNAL_RESOURCE_URL, INGESTION_SUBJECT};
 
   @Inject
   CloseableHttpClient httpClient;
@@ -56,16 +56,16 @@ public class ExternalSourceProvider extends AbstractSourceProvider {
 
     String eventType = getInputString(inputs, EVENT_TYPE);
     String externalUrl = getInputString(inputs, EXTERNAL_RESOURCE_URL);
-    String messageKey = getInputString(inputs, INGESTION_MESSAGE_KEY);
+    String subject = getInputString(inputs, INGESTION_SUBJECT);
     if (log.isDebugEnabled()) {
       log.debug(msg.creatingIngestionPayload());
       log.debug(msg.debugEventType(eventType));
       log.debug(msg.debugExternalUrl(externalUrl));
-      log.debug(msg.debugKey(messageKey));
+      log.debug(msg.debugSubject(subject));
     }
     ExternalUrlPayload externalUrlPayload = new ExternalUrlPayload(httpClient, eventType,
         externalUrl);
-    externalUrlPayload.setKey(messageKey);
+    externalUrlPayload.setSubject(subject);
     externalUrlPayload.setSocketTimeout(ingestionConfig.connectionSocketTimeoutMillis());
     externalUrlPayload.setConnectionTimeout(ingestionConfig.connectionTimeoutMillis());
 

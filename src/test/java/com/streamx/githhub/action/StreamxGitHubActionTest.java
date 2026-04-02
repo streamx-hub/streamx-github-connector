@@ -134,7 +134,7 @@ class StreamxGitHubActionTest {
     assertThrows(MissingRequiredInputException.class,
         () -> action.onEvent(commands, inputs, context));
     verify(commands, times(1)).error(
-        "Missing required key input parameter. StreamX ingestion skipped.");
+        "Missing required subject input parameter. StreamX ingestion skipped.");
   }
 
   @Test
@@ -244,8 +244,8 @@ class StreamxGitHubActionTest {
   private void mockIngestWithKeyInputParameters() {
     mockBaseInputParameters();
     String pageKey = "page_key";
-    lenient().when(inputs.getRequired(Constants.INGESTION_MESSAGE_KEY)).thenReturn(pageKey);
-    lenient().when(inputs.get(Constants.INGESTION_MESSAGE_KEY)).thenReturn(Optional.of(pageKey));
+    lenient().when(inputs.getRequired(Constants.INGESTION_SUBJECT)).thenReturn(pageKey);
+    lenient().when(inputs.get(Constants.INGESTION_SUBJECT)).thenReturn(Optional.of(pageKey));
   }
 
   private void mockSyncInputParameters() {

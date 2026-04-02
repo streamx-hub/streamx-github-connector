@@ -110,7 +110,7 @@ class ExternalSourceProviderTest extends AbstractSourceProviderTest {
         MissingRequiredInputException.class, () ->
             provider.createPayload(inputs, context, payload)
     );
-    assertEquals("Provider is missing required input parameter: key",
+    assertEquals("Provider is missing required input parameter: subject",
         exception.getMessage());
   }
 
@@ -123,7 +123,7 @@ class ExternalSourceProviderTest extends AbstractSourceProviderTest {
         Optional.of(TEST_EVENT_TYPE));
     when(inputs.get(Constants.EXTERNAL_RESOURCE_URL)).thenReturn(
         Optional.of("https://test.dev/my/resource"));
-    when(inputs.get(Constants.INGESTION_MESSAGE_KEY)).thenReturn(
+    when(inputs.get(Constants.INGESTION_SUBJECT)).thenReturn(
         Optional.of("my/resource/key"));
 
     List<CloudEvent> result = provider.createPayload(inputs, context, payload);

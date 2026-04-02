@@ -1,8 +1,8 @@
 package com.streamx.githhub.action;
 
 import static com.streamx.githhub.Constants.EVENT_TYPE;
-import static com.streamx.githhub.Constants.INGESTION_MESSAGE_KEY;
 import static com.streamx.githhub.Constants.INGESTION_SOURCE_PROVIDER;
+import static com.streamx.githhub.Constants.INGESTION_SUBJECT;
 import static com.streamx.githhub.Constants.STREAMX_INGESTION_TOKEN;
 import static com.streamx.githhub.Constants.STREAMX_INGESTION_URL;
 import static com.streamx.i18n.MessageProvider.msg;
@@ -116,27 +116,27 @@ public class StreamxGitHubAction {
   private void executeWithKey(Commands commands, Inputs inputs) throws GitHubActionException {
     try {
       assertRequiredInputParameters(inputs, STREAMX_INGESTION_URL, EVENT_TYPE,
-          INGESTION_MESSAGE_KEY);
+          INGESTION_SUBJECT);
     } catch (MissingRequiredInputException exc) {
       commands.error(exc.getMessage());
       throw exc;
     }
 
-    String key = inputs.getRequired(INGESTION_MESSAGE_KEY);
+    String subject = inputs.getRequired(INGESTION_SUBJECT);
     String eventType = inputs.getRequired(EVENT_TYPE);
     String streamxIngestionUrl = inputs.getRequired(STREAMX_INGESTION_URL);
     Optional<String> streamxIngestionToken = inputs.get(STREAMX_INGESTION_TOKEN);
 
     try (StreamxClient streamxClient = streamxClientProvider.createStreamxClient(
         streamxIngestionUrl, streamxIngestionToken)) {
-      KeyPayload keyPayload = new KeyPayload(eventType, key);
+      KeyPayload keyPayload = new KeyPayload(eventType, subject);
 
       CloudEvent event = keyPayload.resolve();
       logMessageNotice(commands, event);
 
       Publisher publisher = streamxClient.newPublisher();
       publisher.send(event);
-      commands.notice(msg.cloudEventSentSuccessfully(key));
+      commands.notice(msg.cloudEventSentSuccessfully(subject));
     } catch (GitHubActionException exc) {
       log.error(exc.getMessage(), exc);
       commands.error(exc.getMessage());

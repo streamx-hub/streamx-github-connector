@@ -12,7 +12,7 @@ public interface Constants {
   String INGESTION_SOURCE_PROVIDER = "source-provider";
   String INGESTION_INCLUDE_PATTERNS = "include-patterns";
 
-  String INGESTION_MESSAGE_KEY = "key";
+  String INGESTION_SUBJECT = "subject";
 
   String EXTERNAL_RESOURCE_URL = "external-resource-url";
 

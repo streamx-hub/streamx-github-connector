@@ -12,16 +12,16 @@ public class KeyPayload implements IngestionPayload {
   private static final Logger log = Logger.getLogger(KeyPayload.class);
 
   private final String eventType;
-  private final String key;
+  private final String subject;
 
-  public KeyPayload(String eventType, String key) {
+  public KeyPayload(String eventType, String subject) {
     this.eventType = eventType;
-    this.key = key;
+    this.subject = subject;
   }
 
   @Override
   public CloudEvent resolve() throws GitHubActionException {
-    CloudEvent event = CloudEventFactory.createEventWithKey(eventType, key);
+    CloudEvent event = CloudEventFactory.createEventWithKey(eventType, subject);
     if (log.isDebugEnabled()) {
       log.debug(msg.cloudEventDebug(event.getType(), event.getSubject()));
     }

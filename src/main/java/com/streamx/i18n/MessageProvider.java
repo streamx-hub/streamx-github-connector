@@ -146,8 +146,8 @@ public final class MessageProvider {
     return String.format("externalUrl: %s", url);
   }
 
-  public String debugKey(String key) {
-    return String.format("key: %s", key);
+  public String debugSubject(String subject) {
+    return String.format("subject: %s", subject);
   }
 
 

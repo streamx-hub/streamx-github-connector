@@ -25,7 +25,7 @@ public class ExternalUrlPayload implements IngestionPayload {
   private final String eventType;
   private final String url;
 
-  private String key;
+  private String subject;
   private int socketTimeout = DEFAULT_SOCKET_TIMEOUT;
   private int connectionTimeout = DEFAULT_CONNECTION_TIMEOUT;
 
@@ -35,8 +35,8 @@ public class ExternalUrlPayload implements IngestionPayload {
     this.url = url;
   }
 
-  public void setKey(String key) {
-    this.key = key;
+  public void setSubject(String subject) {
+    this.subject = subject;
   }
 
   public void setSocketTimeout(int socketTimeout) {
@@ -53,7 +53,7 @@ public class ExternalUrlPayload implements IngestionPayload {
     if (log.isDebugEnabled()) {
       log.debug(msg.readExternalResourceDebug(url, bytes.length));
     }
-    String subject = Objects.toString(key, url);
+    String subject = Objects.toString(this.subject, url);
     CloudEvent event = CloudEventFactory.createEventWithData(eventType, subject, bytes);
     if (log.isDebugEnabled()) {
       log.debug(msg.cloudEventDebug(event.getType(), event.getSubject()));
