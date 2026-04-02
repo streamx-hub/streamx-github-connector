@@ -24,7 +24,7 @@ jobs:
 
       - name: Configure Git
         run: |
-          git config --global user.email "github.actions@streamx.dev"
+          git config --global user.email "github.actions@streamx.com"
           git config --global user.name "${GITHUB_ACTOR}"
 
       - name: Set up JDK 21
