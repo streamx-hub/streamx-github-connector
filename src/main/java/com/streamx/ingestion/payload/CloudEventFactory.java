@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public class CloudEventFactory {
 
-  private static final URI EVENT_SOURCE = URI.create("streamx-connector-github");
+  private static final URI EVENT_SOURCE = URI.create("streamx-github-connector");
   private static final String DATA_CONTENT_TYPE = "application/json";
 
   public static CloudEvent createEventWithData(String eventType, String subject, byte[] content) {
