@@ -102,7 +102,7 @@ class FilesUtilsTest {
   }
 
   private Path getTestWorkspacePath() {
-    File testWorkspace = new File("src/test/resources/dev/streamx/github/files");
+    File testWorkspace = new File("src/test/resources/com/streamx/github/files");
     return Path.of(testWorkspace.getAbsolutePath());
   }
 }
