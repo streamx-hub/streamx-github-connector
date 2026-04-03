@@ -70,9 +70,9 @@ public class CloudEventFactory {
   private static String serializeToJson(Map<String, Object> data) throws GitHubActionException {
     try {
       return OBJECT_MAPPER.writeValueAsString(data);
-    } catch (JsonProcessingException exc) {
+    } catch (JsonProcessingException e) {
       throw new GitHubActionException(
-          msg.failedToSerializeCloudEventData(exc.getMessage()), exc);
+          msg.failedToSerializeCloudEventData(e.getMessage()), e);
     }
   }
 

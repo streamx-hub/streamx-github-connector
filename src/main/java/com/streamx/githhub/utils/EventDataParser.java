@@ -24,8 +24,8 @@ public final class EventDataParser {
       try {
         return OBJECT_MAPPER.readValue(eventDataOpt.get(),
             new TypeReference<Map<String, Object>>() {});
-      } catch (JsonProcessingException exc) {
-        throw new GitHubActionException(msg.failedToParseEventData(exc.getMessage()), exc);
+      } catch (JsonProcessingException e) {
+        throw new GitHubActionException(msg.failedToParseEventData(e.getMessage()), e);
       }
     }
     return null;
