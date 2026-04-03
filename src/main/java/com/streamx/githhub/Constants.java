@@ -16,4 +16,6 @@ public interface Constants {
 
   String EXTERNAL_RESOURCE_URL = "external-resource-url";
 
+  String EVENT_DATA = "event-data";
+
 }

@@ -67,6 +67,14 @@ public final class MessageProvider {
     return "Failed to serialize CloudEvent for size calculation";
   }
 
+  public String failedToSerializeCloudEventData(String message) {
+    return String.format("Failed to serialize CloudEvent data to JSON: %s", message);
+  }
+
+  public String failedToParseEventData(String message) {
+    return String.format("Failed to parse event-data JSON: %s", message);
+  }
+
 
   public String noPayloadMessagesToIngest() {
     return "No payload messages to ingest.";

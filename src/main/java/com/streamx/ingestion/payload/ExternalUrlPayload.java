@@ -6,6 +6,7 @@ import com.streamx.exception.GitHubActionException;
 import com.streamx.ingestion.IngestionPayload;
 import io.cloudevents.CloudEvent;
 import java.io.IOException;
+import java.util.Map;
 import java.util.Objects;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -26,6 +27,7 @@ public class ExternalUrlPayload implements IngestionPayload {
   private final String url;
 
   private String subject;
+  private Map<String, Object> eventData;
   private int socketTimeout = DEFAULT_SOCKET_TIMEOUT;
   private int connectionTimeout = DEFAULT_CONNECTION_TIMEOUT;
 
@@ -37,6 +39,10 @@ public class ExternalUrlPayload implements IngestionPayload {
 
   public void setSubject(String subject) {
     this.subject = subject;
+  }
+
+  public void setEventData(Map<String, Object> eventData) {
+    this.eventData = eventData;
   }
 
   public void setSocketTimeout(int socketTimeout) {
@@ -54,7 +60,7 @@ public class ExternalUrlPayload implements IngestionPayload {
       log.debug(msg.readExternalResourceDebug(url, bytes.length));
     }
     String subject = Objects.toString(this.subject, url);
-    CloudEvent event = CloudEventFactory.createEventWithData(eventType, subject, bytes);
+    CloudEvent event = CloudEventFactory.createEventWithData(eventType, subject, bytes, eventData);
     if (log.isDebugEnabled()) {
       log.debug(msg.cloudEventDebug(event.getType(), event.getSubject()));
     }

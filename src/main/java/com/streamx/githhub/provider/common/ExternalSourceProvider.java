@@ -17,6 +17,7 @@ import io.quarkiverse.githubaction.Inputs;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
+import java.util.Map;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.jboss.logging.Logger;
 import org.kohsuke.github.GHEventPayload;
@@ -57,6 +58,7 @@ public class ExternalSourceProvider extends AbstractSourceProvider {
     String eventType = getInputString(inputs, EVENT_TYPE);
     String externalUrl = getInputString(inputs, EXTERNAL_RESOURCE_URL);
     String subject = getInputString(inputs, INGESTION_SUBJECT);
+    Map<String, Object> eventData = getEventData(inputs);
     if (log.isDebugEnabled()) {
       log.debug(msg.creatingIngestionPayload());
       log.debug(msg.debugEventType(eventType));
@@ -66,6 +68,7 @@ public class ExternalSourceProvider extends AbstractSourceProvider {
     ExternalUrlPayload externalUrlPayload = new ExternalUrlPayload(httpClient, eventType,
         externalUrl);
     externalUrlPayload.setSubject(subject);
+    externalUrlPayload.setEventData(eventData);
     externalUrlPayload.setSocketTimeout(ingestionConfig.connectionSocketTimeoutMillis());
     externalUrlPayload.setConnectionTimeout(ingestionConfig.connectionTimeoutMillis());
 
