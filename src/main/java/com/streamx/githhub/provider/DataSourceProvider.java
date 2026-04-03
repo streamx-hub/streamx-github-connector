@@ -6,10 +6,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.streamx.exception.GitHubActionException;
 import com.streamx.githhub.Constants;
+import com.streamx.githhub.utils.EventDataParser;
 import io.cloudevents.CloudEvent;
 import io.quarkiverse.githubaction.Context;
 import io.quarkiverse.githubaction.Inputs;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.kohsuke.github.GHEventPayload;
 
@@ -41,6 +43,10 @@ public interface DataSourceProvider {
       return getMapper().readValue(filePatternsInputOpt.get(), String[].class);
     }
     return null;
+  }
+
+  default Map<String, Object> getEventData(Inputs inputs) throws GitHubActionException {
+    return EventDataParser.parse(inputs);
   }
 
 }

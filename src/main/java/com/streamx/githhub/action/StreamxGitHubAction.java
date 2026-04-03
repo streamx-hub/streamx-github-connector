@@ -13,6 +13,7 @@ import com.streamx.clients.ingestion.publisher.Publisher;
 import com.streamx.exception.GitHubActionException;
 import com.streamx.exception.MissingRequiredInputException;
 import com.streamx.githhub.provider.DataSourceProvider;
+import com.streamx.githhub.utils.EventDataParser;
 import com.streamx.ingestion.IngestionConfig;
 import com.streamx.ingestion.StreamxClientProvider;
 import com.streamx.ingestion.payload.EmptyPayload;
@@ -30,6 +31,7 @@ import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
@@ -129,7 +131,8 @@ public class StreamxGitHubAction {
 
     try (StreamxClient streamxClient = streamxClientProvider.createStreamxClient(
         streamxIngestionUrl, streamxIngestionToken)) {
-      EmptyPayload emptyPayload = new EmptyPayload(eventType, subject);
+      Map<String, Object> eventData = EventDataParser.parse(inputs);
+      EmptyPayload emptyPayload = new EmptyPayload(eventType, subject, eventData);
 
       CloudEvent event = emptyPayload.resolve();
       logMessageNotice(commands, event);

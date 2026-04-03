@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.jboss.logging.Logger;
 
@@ -21,12 +22,19 @@ public class FilePayload implements IngestionPayload {
   private final String workspace;
   private final String filePath;
   private final String absolutePath;
+  private final Map<String, Object> eventData;
 
-  public FilePayload(String eventType, String workspace, String filePath) {
+  public FilePayload(String eventType, String workspace, String filePath,
+      Map<String, Object> eventData) {
     this.eventType = eventType;
     this.workspace = workspace;
     this.filePath = filePath;
     this.absolutePath = resolveAbsolutPath();
+    this.eventData = eventData;
+  }
+
+  public FilePayload(String eventType, String workspace, String filePath) {
+    this(eventType, workspace, filePath, null);
   }
 
   private String resolveAbsolutPath() {
@@ -41,7 +49,8 @@ public class FilePayload implements IngestionPayload {
     if (log.isDebugEnabled()) {
       log.debug(msg.readFileDebug(absolutePath, bytes.length));
     }
-    CloudEvent event = CloudEventFactory.createEventWithData(eventType, filePath, bytes);
+    CloudEvent event = CloudEventFactory.createEventWithData(eventType, filePath, bytes,
+        eventData);
     if (log.isDebugEnabled()) {
       log.debug(msg.cloudEventDebug(event.getType(), event.getSubject()));
     }

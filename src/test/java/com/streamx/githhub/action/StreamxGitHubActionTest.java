@@ -149,6 +149,21 @@ class StreamxGitHubActionTest {
         "pages/my-page.html".equals(event.getSubject())));
   }
 
+  @Test
+  public void testIngestWithSubjectAndEventDataShouldSendMessageWithData()
+      throws StreamxClientException, GitHubActionException {
+    mockIngestWithSubjectInputParameters();
+    lenient().when(inputs.get(Constants.EVENT_DATA))
+        .thenReturn(Optional.of("{\"type\": \"web-resource/static\"}"));
+
+    action.onEvent(commands, inputs, context);
+
+    verify(streamxClient, times(1)).newPublisher();
+    verify(publisher, times(1)).send(argThat((CloudEvent event) ->
+        "pages/my-page.html".equals(event.getSubject())
+            && event.getData() != null));
+  }
+
   // --- Sync tests (onPullRequest) ---
 
   @Test

@@ -17,6 +17,7 @@ import jakarta.inject.Inject;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -52,6 +53,7 @@ public class BatchSourceProvider extends AbstractSourceProvider {
       String eventType = getInputString(inputs, EVENT_TYPE);
       String workspace = getWorkspace(inputs, context.getGitHubWorkspace());
       String[] includePatterns = getIncludePatterns(inputs);
+      Map<String, Object> eventData = getEventData(inputs);
       if (log.isDebugEnabled()) {
         log.debug(msg.creatingIngestionPayload());
         log.debug(msg.debugEventType(eventType));
@@ -59,7 +61,7 @@ public class BatchSourceProvider extends AbstractSourceProvider {
         log.debug(msg.debugIncludePatterns(String.valueOf(includePatterns)));
       }
       Set<String> paths = FilesUtils.listFilteredFiles(workspace, includePatterns);
-      return transformToCloudEvents(paths, eventType, workspace);
+      return transformToCloudEvents(paths, eventType, workspace, eventData);
     } catch (IOException exc) {
       log.error(exc.getMessage(), exc);
       return Collections.emptyList();
@@ -67,14 +69,14 @@ public class BatchSourceProvider extends AbstractSourceProvider {
   }
 
   private List<CloudEvent> transformToCloudEvents(Set<String> paths,
-      String eventType, String workspace) {
+      String eventType, String workspace, Map<String, Object> eventData) {
     if (Objects.isNull(paths) || paths.isEmpty()) {
       return Collections.emptyList();
     }
     return paths.stream()
         .map(path -> {
           try {
-            return new FilePayload(eventType, workspace, path).resolve();
+            return new FilePayload(eventType, workspace, path, eventData).resolve();
           } catch (GitHubActionException exc) {
             log.error(exc.getMessage(), exc);
             return null;

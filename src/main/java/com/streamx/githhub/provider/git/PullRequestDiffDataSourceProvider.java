@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -72,9 +73,10 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
         if (filePatternsInputOpt.isPresent()) {
           includePatterns = objectMapper.readValue(filePatternsInputOpt.get(), String[].class);
         }
+        Map<String, Object> eventData = getEventData(inputs);
         DiffResult diffResult = gitService.getDiff(workspace, commits);
         return processDiffResult(
-            diffResult, includePatterns, workspace, eventType, deletedEventType);
+            diffResult, includePatterns, workspace, eventType, deletedEventType, eventData);
       } catch (IOException exc) {
         log.error(exc.getMessage(), exc);
         return Collections.emptyList();
@@ -86,27 +88,28 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
 
   private List<CloudEvent> processDiffResult(DiffResult diffResult,
       String[] includePatterns, String workspace,
-      String eventType, String deletedEventType) {
+      String eventType, String deletedEventType, Map<String, Object> eventData) {
     List<CloudEvent> modifiedMessages = transformToCloudEvents(
         diffResult.getModifiedPaths(),
-        includePatterns, workspace, eventType, true);
+        includePatterns, workspace, eventType, true, eventData);
     List<CloudEvent> result = new ArrayList<>(modifiedMessages);
     List<CloudEvent> deletedMessages = transformToCloudEvents(
         diffResult.getDeletedPaths(),
-        includePatterns, workspace, deletedEventType, false);
+        includePatterns, workspace, deletedEventType, false, eventData);
     result.addAll(deletedMessages);
     return result;
   }
 
   private List<CloudEvent> transformToCloudEvents(Set<String> paths, String[] includePatterns,
-      String workspace, String eventType, boolean includePayload) {
+      String workspace, String eventType, boolean includePayload,
+      Map<String, Object> eventData) {
     if (Objects.isNull(paths) || paths.isEmpty()) {
       return Collections.emptyList();
     }
     return paths.stream()
         .filter(path -> Objects.isNull(includePatterns) || FilesUtils.isValidPath(path,
             includePatterns))
-        .map(path -> getIngestionPayload(includePayload, workspace, path, eventType))
+        .map(path -> getIngestionPayload(includePayload, workspace, path, eventType, eventData))
         .map(payload -> {
           try {
             return payload.resolve();
@@ -120,11 +123,11 @@ public class PullRequestDiffDataSourceProvider extends AbstractSourceProvider {
   }
 
   private IngestionPayload getIngestionPayload(boolean includePayload, String workspace,
-      String path, String eventType) {
+      String path, String eventType, Map<String, Object> eventData) {
     if (!includePayload) {
-      return new EmptyPayload(eventType, path);
+      return new EmptyPayload(eventType, path, eventData);
     } else {
-      return new FilePayload(eventType, workspace, path);
+      return new FilePayload(eventType, workspace, path, eventData);
     }
   }
 
