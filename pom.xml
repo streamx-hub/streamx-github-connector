@@ -18,7 +18,7 @@
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
     <quarkus.platform.version>3.24.1</quarkus.platform.version>
-    <quarkus.github.action.version>2.6.0</quarkus.github.action.version>
+    <quarkus.github.action.version>2.10.0</quarkus.github.action.version>
     <skipITs>true</skipITs>
     <surefire-plugin.version>3.5.3</surefire-plugin.version>
     <cloudevents.version>4.0.1</cloudevents.version>
