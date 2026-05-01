@@ -22,7 +22,7 @@
     <skipITs>true</skipITs>
     <surefire-plugin.version>3.5.3</surefire-plugin.version>
     <cloudevents.version>4.0.1</cloudevents.version>
-    <streamx.ingestion.client.version>2.0.31</streamx.ingestion.client.version>
+    <streamx.ingestion.client.version>2.0.37</streamx.ingestion.client.version>
   </properties>
 
   <dependencyManagement>
